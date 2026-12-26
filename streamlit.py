@@ -1,5 +1,5 @@
 import streamlit as st
-from agent import chat
+from agent import chat, new_conversation
 
 st.set_page_config(
     page_title="Calendar Assistant",
@@ -11,6 +11,7 @@ st.write("Your personal AI assistant for managing your calendar.")
 
 if "messages" not in st.session_state:
     st.session_state.messages = []
+    st.session_state.history = new_conversation()
 
 for message in st.session_state.messages:
     with st.chat_message(message["role"]):
@@ -30,7 +31,7 @@ if user_input:
     with st.chat_message("assistant"):
         with st.spinner("Working on your request..."):
             try:
-                response = chat(user_input)
+                response = chat(user_input, st.session_state.history)
                 st.write(response)
 
                 st.session_state.messages.append({
