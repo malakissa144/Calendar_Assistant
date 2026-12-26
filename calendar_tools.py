@@ -12,7 +12,7 @@ class BookEventInput(BaseModel):
     title: str = Field(description="Title of the event, e.g. 'Meeting with Sara'")
     date: str = Field(description="Event date in YYYY-MM-DD format")
     start_time: str = Field(description="Start time in 24h HH:MM format")
-    duration_minutes: int = Field(default=60, description="Duration in minutes")
+    duration_minutes: int = Field(default=60, gt=0, description="Duration in minutes")
     description: Optional[str] = Field(default=None, description="Optional event notes")
     attendees: Optional[list[str]] = Field(default=None, description="Optional attendee emails")
 
@@ -33,6 +33,7 @@ def book_event(title: str, date: str, start_time: str, duration_minutes: int = 6
         singleEvents=True,
         orderBy="startTime",
     ).execute().get("items", [])
+    existing = [e for e in existing if "dateTime" in e["start"]]
 
     if existing:
         names = ", ".join(e.get("summary", "Untitled") for e in existing)
@@ -66,6 +67,9 @@ class CancelEventInput(BaseModel):
     start_time: Optional[str] = Field(
         default=None, description="Optional start time in 24h HH:MM, to choose between several events on the same day"
     )
+    confirmed: bool = Field(
+        default=False, description="True only after the user has confirmed cancelling this event ID"
+    )
 
 
 @tool(args_schema=CancelEventInput)
@@ -74,12 +78,15 @@ def cancel_event(
     title: Optional[str] = None,
     date: Optional[str] = None,
     start_time: Optional[str] = None,
+    confirmed: bool = False,
 ) -> str:
-    """Cancel (delete) an event from the user's Google Calendar, by event ID or by title and date."""
+    """Cancel (delete) an event from the user's Google Calendar. First find it by event ID or by title and date, then, after the user confirms, call again with its event ID and confirmed=True."""
 
     if event_id:
         try:
             event = service.events().get(calendarId="primary", eventId=event_id).execute()
+            if not confirmed:
+                return f"Confirm cancellation (ID: {event_id}): {_fmt_event(event)}. Ask the user before deleting."
             service.events().delete(calendarId="primary", eventId=event_id).execute()
             return f"Cancelled '{event.get('summary', 'Untitled')}'."
         except Exception:
@@ -126,8 +133,7 @@ def cancel_event(
         return f"Multiple events match: {options}. Please specify the time or event ID."
 
     event = matches[0]
-    service.events().delete(calendarId="primary", eventId=event["id"]).execute()
-    return f"Cancelled '{event.get('summary', 'Untitled')}' on {date}."
+    return f"Confirm cancellation (ID: {event['id']}): {_fmt_event(event)}. Ask the user before deleting."
 
 
 
@@ -139,7 +145,7 @@ class CheckEventInput(BaseModel):
         default=None, description="Time to check in 24h HH:MM format (requires date)"
     )
     duration_minutes: int = Field(
-        default=60, description="Length of the time window to check, starting at start_time"
+        default=60, gt=0, description="Length of the time window to check, starting at start_time"
     )
     title: Optional[str] = Field(
         default=None, description="Event name, or part of it, to look for"
@@ -192,7 +198,7 @@ def check_event( date: Optional[str] = None, start_time: Optional[str] = None, d
     items = service.events().list(**params).execute().get("items", [])
 
     if not items:
-        if date and start_time:
+        if date and start_time and not title:
             return f"No meetings on {date} between {start_time} and {win_end:%H:%M}. You're free."
         if date and title:
             return f"No event matching '{title}' on {date}."
