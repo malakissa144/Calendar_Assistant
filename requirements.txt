@@ -1,8 +1,8 @@
-langchain
-langchain-google-genai
-python-dotenv
-google-api-python-client
-google-auth-httplib2
-google-auth-oauthlib
-streamlit
-tzdata
+langchain==1.7.1
+langchain-google-genai==4.6.1
+python-dotenv==1.2.5
+google-api-python-client==2.204.1
+google-auth-httplib2==0.4.4
+google-auth-oauthlib==1.6.0
+streamlit==1.69.0
+tzdata==2026.6
