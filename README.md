@@ -2,6 +2,12 @@
 
 A conversational AI calendar assistant that helps users manage Google Calendar events using natural-language requests.
 
+## Preview
+
+Booking a meeting and getting a report of the day's events.
+
+![Calendar Assistant chat](images/screenshot.png)
+
 ## Features
 
 - **Create events:** Book an event by providing its title, date, time, and other relevant details.
@@ -30,6 +36,7 @@ CalendarAssistant/
 ├── agent.py
 ├── google_calendar.py
 ├── calendar_tools.py
+├── images/
 ├── requirements.txt
 └── README.md
 ```
