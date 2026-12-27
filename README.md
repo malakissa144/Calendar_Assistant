@@ -30,9 +30,9 @@ Booking a meeting and getting a report of the day's events.
 ## Project Structure
 
 ```text
-CalendarAssistant/
+Calendar_Assistant/
 │
-├── streamlit.py
+├── app.py
 ├── agent.py
 ├── google_calendar.py
 ├── calendar_tools.py
@@ -53,8 +53,8 @@ CalendarAssistant/
 1. Clone the repository:
 
    ```bash
-   git clone https://github.com/malakissa144/CalendarAssistant.git
-   cd CalendarAssistant
+   git clone https://github.com/malakissa144/Calendar_Assistant.git
+   cd Calendar_Assistant
    ```
 
 2. Create and activate a virtual environment:
@@ -106,7 +106,7 @@ Keep `.env`, `credentials.json`, and `token.json` private.
 Start the Streamlit interface from the project root:
 
 ```bash
-streamlit run streamlit.py
+streamlit run app.py
 ```
 
 Streamlit will provide a local URL in the terminal. Open that URL in your browser to use the assistant.
